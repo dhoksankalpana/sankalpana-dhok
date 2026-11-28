@@ -1,0 +1,60 @@
+
+Continued from
+Assignment Step Guide (7)
+saved go
+Great! Section 2 is saved. Now let's complete Section 3 — Where the AI Was Wrong.
+
+This section is important because the assignment wants genuine examples of AI mistakes, how you noticed them, and what you did to correct them.
+
+Section 3 — Genuine AI error moments
+We have one particularly useful example from our GPS investigation.
+
+Example 1: Incorrect NMEA field positions
+
+What went wrong: The initial GPS parsing used incorrect field positions because the NMEA records contained an external timestamp before the GPS sentence. This caused the initial GPS output to be blank or incorrect.
+
+How it was noticed: We inspected the raw NMEA sentence and realised that the additional timestamp shifted the field positions.
+
+Correction: We adjusted the field indices and reran the GPS audit, which then produced valid coordinates and station comparisons.
+
+This is a genuine technical error from our assignment work.
+
+Step 1 — Find the original AI statement
+The assignment asks for a brief quote. I don't want to invent an exact quote.
+
+Please open your earlier conversation titled Assignment Step Guide (2) or its exported transcript in ai_logs, and find the AI response immediately before we corrected the GPS field indices.
+
+Send me that short quote or screenshot.
+
+Then we'll write Section 3 accurately, including what went wrong and how you identified it. We can add a second example only if we have another genuine, clearly documented AI error.
+
+This confirms the S07 pattern is sustained: from 27 March through 11 April, its daily mean wind speed stays between 1.35 and 3.64 km/h, while S02, S03 and S08 generally remain higher and vary from day to day.
+
+
+For the checker, this supports flagging the S07 wind_kmh channel over 2025-03-27 00:00 to 2025-04-11 23:50 as a sustained distribution shift requiring review. It does not justify claiming the replacement anemometer caused the change. A conservative action is keep with a review note, or exclude only if the coordinator decides the post-change wind data are unsuitable for the intended summary. is this what you are asking for..
+
+Not quite — the text you shared is the S07 wind-shift finding, and it is correct, but I was asking for the actual AI mistake we made during the GPS investigation.
+
+We need a short example where I initially gave incorrect guidance, and we later corrected it.
+
+What I'm looking for
+In our earlier Assignment Step Guide (2) conversation, we initially interpreted the GPS NMEA records incorrectly because the records had an extra timestamp before the $GPRMC or $GPGGA sentence. That shifted the field positions.
+
+You can either:
+
+Open the earlier Assignment Step Guide (2) chat and copy the AI message where I initially interpreted the GPS fields incorrectly.
+
+If finding that message is difficult, we can write this section honestly as a paraphrased AI error without pretending it is an exact quote.
+
+Option 2 is perfectly workable if we clearly label it as a paraphrase rather than a direct quotation.
+
+We don't need to spend a lot of time searching for the exact message. We can proceed with an honest, concise explanation of the GPS parsing error.
+
+If you'd like, I'll draft Section 3 now using that approach, ready for you to paste into DECISIONS.md.
+
+
+Context window full
+Start a new chat with an automatic summary of this conversation, or upgrade to continue here with more context available in every chat.
+
+
+

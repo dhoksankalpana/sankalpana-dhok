@@ -1,0 +1,139 @@
+
+Continued from
+Assignment Step Guide (3)
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> Write-Host "`n===== CHECKER FILE =====" -ForegroundColor Cyan
+
+===== CHECKER FILE =====
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> Get-Item "$repo\checker.py" |
+>>     Select-Object FullName, Length
+
+FullName                                                           Length
+--------                                                           ------
+C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok\checker.py      0
+
+
+PS C:\WINDOWS\system32> $repo = "$env:USERPROFILE\Desktop\AeronAssignment\sankalpana-dhok"
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> code "$repo\checker.py"
+PS C:\WINDOWS\system32> $repo = "$env:USERPROFILE\Desktop\AeronAssignment\sankalpana-dhok"
+PS C:\WINDOWS\system32> $data = "$env:USERPROFILE\Desktop\AeronAssignment\working_data"
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> Set-Location $repo
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> python checker.py "$data"
+Data-pack validation successful.
+Data folder: C:\Users\Lenovo\Desktop\AeronAssignment\working_data
+Metadata file: C:\Users\Lenovo\Desktop\AeronAssignment\working_data\stations.csv
+Station files found: 8
+  - S01.csv
+  - S02.csv
+  - S03.csv
+  - S04.csv
+  - S05.csv
+  - S06.csv
+  - S07.csv
+  - S08.csv
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok>
+…
+Excellent! Stage 3.2 passed
+
+Your checker successfully:
+
+Accepted the data-pack folder as a command-line argument.
+
+Located stations.csv.
+
+Found all eight station CSV files.
+
+Validated the folder structure without errors.
+
+This confirms the basic command-line interface works. We can now build the actual data-quality checks.
+
+Stage 3.3 — Read the CSV files
+Next, we'll teach the checker to read station metadata and measurement records. We'll also validate the required column names and count the records.
+
+In VS Code, replace the entire contents of checker.py with this updated code:
+
+
+"""
+Weather Station Data Quality Checker
+Aeron AI Research Engineer Intern Assignment
+
+Usage:
+    python checker.py "path/to/working_data"
+"""
+
+import argparse
+import csv
+import sys
+from pathlib import Path
+
+
+REQUIRED_METADATA_COLUMNS = {
+    "station_id",
+    "name",
+    "lat",
+    "lon",
+    "elevation_m",
+    "installed",
+    "logger_interval_min",
+}
+
+REQUIRED_DATA_COLUMNS = {
+    "timestamp_utc",
+    "temp_c",
+    "rh_pct",
+    "pressure_hpa",
+    "wind_kmh",
+    "wind_dir_deg",
+    "rain_mm",
+    "ghi_wm2",
+}
+
+
+def parse_arguments():
+    parser = argparse.ArgumentParser(
+        description="Check weather station data for quality issues."
+    )
+    parser.add_argument(
+
+Save and run the test
+Press Ctrl + S.
+
+In PowerShell, run:
+
+$repo = "$env:USERPROFILE\Desktop\AeronAssignment\sankalpana-dhok"
+$data = "$env:USERPROFILE\Desktop\AeronAssignment\working_data"
+
+Set-Location $repo
+python checker.py "$data"
+
+Expected record counts:
+
+Station
+
+Expected records
+
+S01–S07
+
+6,048 each
+
+S08
+
+5,978
+
+Total
+
+48,314
+
+The counts above include duplicate physical rows. We will handle duplicates separately rather than deleting anything while loading the data.
+
+Share the complete output before we proceed to timestamp validation and issue detection.
+
+
+Context window full
+Start a new chat with an automatic summary of this conversation, or upgrade to continue here with more context available in every chat.
+
+
+

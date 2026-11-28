@@ -1,0 +1,178 @@
+C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok>
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> @'
+>> Name: Sankalpana Giridhar Dhok
+>> Email: sankalpanadhok23@gmail.com
+>> Video: [Add your video link here]
+>> Run: python checker.py "<path-to-data-pack>"
+>>
+>> # Weather Network Data Quality Checker
+>>
+>> A Python-based data quality checker for a network of eight weather stations
+>> covering a six-week period. The checker analyses timestamp integrity,
+>> measurement anomalies, GPS consistency and network-level wind-speed patterns.
+>>
+>> ## Features
+>>
+>> - Timestamp validation and chronological sorting.
+>> - Duplicate timestamp and missing-interval detection.
+>> - Identification of isolated extreme temperature readings.
+>> - Detection of conflicting and identical duplicate records.
+>> - GPS coordinate conversion and comparison with station metadata.
+>> - Peer-station wind-speed comparison to identify sustained distribution shifts.
+>> - Evidence-based flags with recommended actions.
+>>
+>> ## Requirements
+>>
+>> - Python 3.12 or compatible Python 3 version.
+>> - No third-party Python packages required.
+>>
+>> ## Usage
+>>
+>> Run the checker by supplying the path to the extracted data pack:
+>>
+>> ```powershell
+>> python checker.py "C:\path\to\data-pack"
+>> i think its giving the same thing
+…
+Yes, I see what is happening. You're pasting the block, but PowerShell is stopping at the embedded Markdown code fence (```powershell). It is treating the text as part of the unfinished here-string, and the paste may be getting interrupted.
+
+Let's stop using the long PowerShell here-string for README creation. We'll create the file directly in VS Code instead, which is much easier and safer.
+
+Step 1 — Exit the unfinished PowerShell input
+Press Ctrl+C once.
+
+Confirm you see the normal prompt:
+
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok>
+
+Step 2 — Open README in VS Code
+Run this single command:
+
+code .\README.md
+
+If the file doesn't exist, VS Code will open a new blank file named README.md.
+
+Step 3 — Paste this entire content into VS Code
+Name: Sankalpana Giridhar Dhok
+Email: sankalpanadhok23@gmail.com
+Video: [Add your video link here]
+Run: python checker.py "<path-to-data-pack>"
+
+Weather Network Data Quality Checker
+A Python-based data quality checker for a network of eight weather stations covering a six-week period. The checker analyses timestamp integrity, measurement anomalies, GPS consistency and network-level wind-speed patterns.
+
+Features
+Timestamp validation and chronological sorting.
+
+Duplicate timestamp and missing-interval detection.
+
+Identification of isolated extreme temperature readings.
+
+Detection of conflicting and identical duplicate records.
+
+GPS coordinate conversion and comparison with station metadata.
+
+Peer-station wind-speed comparison to identify sustained distribution shifts.
+
+Evidence-based flags with recommended actions.
+
+Requirements
+Python 3.12 or compatible Python 3 version.
+
+No third-party Python packages required.
+
+Usage
+Run the checker by supplying the path to the extracted data pack:
+
+python checker.py "C:\path\to\data-pack"
+The checker writes flags.csv to the current working directory.
+
+The data pack must contain the expected station metadata, measurement CSV files and GPS files in the same structure as the supplied assignment pack.
+
+Output
+flags.csv contains the following columns:
+
+station_id
+
+channel
+
+start_utc
+
+end_utc
+
+issue
+
+action
+
+note
+
+Actions indicate whether data should be excluded, corrected or retained with a review recommendation.
+
+Testing
+Automated tests are included in the tests directory and use Python's built-in unittest framework.
+
+Run the tests with:
+
+python -m unittest discover -s tests -p "test_*.py" -v
+Limitations
+Flags are screening recommendations, not definitive proof of sensor failure. Ambiguous data-quality decisions require human review.
+
+The supplied measurement data are ERA5-derived reanalysis data. Patterns identified in these data do not independently establish faults in physical station equipment.
+
+Missing measurements are not fabricated, and uncertain corrections are not automatically applied.
+
+Project Structure
+.
+├── checker.py
+├── flags.csv
+├── report.html
+├── DECISIONS.md
+├── README.md
+├── ai_logs/
+└── tests/
+    └── test_checker.py
+Step 4 — Save
+Press Ctrl+A inside the blank README editor.
+
+Paste the complete content above.
+
+Press Ctrl+S.
+
+Return to PowerShell.
+
+Tell me once you've saved the README in VS Code. We'll verify it with PowerShell next.
+
+User attachment
+check
+I checked your VS Code screenshot. Your project structure is mostly correct, but two items still need attention.
+
+Current status
+Present checker.py
+
+Present DECISIONS.md
+
+Present flags.csv
+
+Present report.html
+
+Present tests/test_checker.py
+
+Needs attention README.md — not visible in the project root.
+
+Needs attention ai_logs/ — folder exists, but no files are visible inside it.
+
+Next step: Create README.md
+In VS Code:
+
+Right-click the sankalpana-dhok project folder.
+
+Select New File.
+
+Name it exactly README.md.
+
+Open the new file.
+
+Don't create or paste anything else yet. Tell me when the blank README.md file is open, and I'll give you the content to paste.
+
+
+Context window full

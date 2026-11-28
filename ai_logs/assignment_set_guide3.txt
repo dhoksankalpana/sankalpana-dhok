@@ -1,0 +1,176 @@
+
+Continued from
+Assignment Step Guide (2)
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> Write-Host "`n===== TOTAL VALID FIXES =====" -ForegroundColor Cyan
+
+===== TOTAL VALID FIXES =====
+PS C:\WINDOWS\system32> $s05Fixes.Count
+983
+PS C:\WINDOWS\system32>
+I can confirm that S05 has 983 valid GPS fixes. This matches the earlier GPS audit.
+
+However, the output you shared contains only the total count. We still need the first/last positions and distinct-position counts to determine whether the mismatch is consistent.
+
+Since $s05Fixes is already available in your PowerShell session, run just this shorter command:
+
+Write-Host "`n===== FIRST 5 GPS FIXES =====" -ForegroundColor Cyan
+$s05Fixes | Select-Object -First 5 | Format-Table -AutoSize
+
+Write-Host "`n===== LAST 5 GPS FIXES =====" -ForegroundColor Cyan
+$s05Fixes | Select-Object -Last 5 | Format-Table -AutoSize
+
+Write-Host "`n===== MOST COMMON GPS POSITIONS =====" -ForegroundColor Cyan
+$s05Fixes |
+    Group-Object Latitude, Longitude |
+    Sort-Object Count -Descending |
+    Select-Object -First 10 Count, Name |
+    Format-Table -AutoSize
+
+Send me this output. We are checking whether S05 consistently reports a position around 20.5 km away from its registered location or whether the position changes over time.
+
+===== TOTAL VALID FIXES =====
+PS C:\WINDOWS\system32> $s05Fixes.Count
+983
+PS C:\WINDOWS\system32> Write-Host "`n===== FIRST 5 GPS FIXES =====" -ForegroundColor Cyan
+
+===== FIRST 5 GPS FIXES =====
+PS C:\WINDOWS\system32> $s05Fixes | Select-Object -First 5 | Format-Table -AutoSize
+
+Timestamp            Latitude   Longitude
+---------            --------   ---------
+2025-03-01 00:00:01 39.753937 -104.895718
+2025-03-01 01:00:01 39.753928 -104.895695
+2025-03-01 02:00:02 39.753978 -104.895667
+2025-03-01 03:00:00 39.753948  -104.89572
+2025-03-01 04:00:01 39.753935 -104.895678
+
+
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> Write-Host "`n===== LAST 5 GPS FIXES =====" -ForegroundColor Cyan
+
+===== LAST 5 GPS FIXES =====
+PS C:\WINDOWS\system32> $s05Fixes | Select-Object -Last 5 | Format-Table -AutoSize
+
+Timestamp            Latitude   Longitude
+---------            --------   ---------
+2025-04-11 19:00:01 39.753977 -104.895672
+2025-04-11 20:00:01 39.753952 -104.895687
+2025-04-11 21:00:01 39.753943   -104.8957
+2025-04-11 22:00:00  39.75397 -104.895723
+2025-04-11 23:00:02 39.753948 -104.895697
+
+
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> Write-Host "`n===== MOST COMMON GPS POSITIONS =====" -ForegroundColor Cyan
+
+===== MOST COMMON GPS POSITIONS =====
+PS C:\WINDOWS\system32> $s05Fixes |
+>>     Group-Object Latitude, Longitude |
+>>     Sort-Object Count -Descending |
+>>     Select-Object -First 10 Count, Name |
+>>     Format-Table -AutoSize
+
+Count Name
+----- ----
+    4 39.753955, -104.89569
+    4 39.753943, -104.895685
+    4 39.753942, -104.895703
+    4 39.753953, -104.895692
+    4 39.753952, -104.89567
+    4 39.753958, -104.895702
+    4 39.753948, -104.895692
+    4 39.753947, -104.895693
+    4 39.75396, -104.895685
+    3 39.753968, -104.895685
+…
+Excellent. This confirms that S05's GPS position is consistently displaced, not randomly changing.
+
+Evidence:
+
+First valid fix (1 March): approximately 39.753937, -104.895718.
+
+Last valid fix (11 April): approximately 39.753948, -104.895697.
+
+The coordinates remain tightly clustered throughout the period.
+
+Average GPS position: approximately 39.753951, -104.89569.
+
+Registered metadata position: 39.5700, -104.8957.
+
+Distance from registered position: approximately 20.5 km.
+
+GPS altitude agrees with the registered elevation.
+
+Our finding
+S05 has a strong metadata/GPS location mismatch. We should flag it using:
+
+Field
+
+Proposed value
+
+station_id
+
+S05
+
+channel
+
+metadata
+
+start_utc
+
+2025-03-01 00:00
+
+end_utc
+
+2025-04-11 23:00
+
+issue
+
+GPS position inconsistent with registered station coordinates
+
+action
+
+keep
+
+note
+
+GPS fixes remain tightly clustered around 39.753951, -104.89569, approximately 20.5 km from registered coordinates; verify station metadata before location-based analysis.
+
+We use keep because the GPS data themselves are internally consistent; the registered location needs verification. The GPS records are hourly, so the end time reflects the last observed fix.
+
+Next investigation: S08 data coverage
+We also need to resolve the S08 timestamp discrepancy found earlier: duplicate records, a large missing interval, and an uncertain final coverage summary.
+
+Run this command:
+
+$base = "$env:USERPROFILE\Desktop\AeronAssignment\working_data"
+$records = Import-Csv "$base\data\S08.csv"
+
+Write-Host "`n===== S08 FIRST 5 RECORDS =====" -ForegroundColor Cyan
+$records | Select-Object -First 5 timestamp_utc
+
+Write-Host "`n===== S08 LAST 5 RECORDS =====" -ForegroundColor Cyan
+$records | Select-Object -Last 5 timestamp_utc
+
+Write-Host "`n===== S08 UNIQUE TIMESTAMP RANGE =====" -ForegroundColor Cyan
+$unique = @(
+    $records.timestamp_utc |
+    Sort-Object -Unique
+)
+
+[PSCustomObject]@{
+    TotalRows = $records.Count
+    UniqueTimestamps = $unique.Count
+    FirstUniqueTimestamp = $unique[0]
+    LastUniqueTimestamp = $unique[-1]
+} | Format-List
+
+Send me the output. We are close to finishing the important data-quality investigations and moving on to the actual checker.
+
+
+Context window full
+Start a new chat with an automatic summary of this conversation, or upgrade to continue here with more context available in every chat.
+
+
+

@@ -1,0 +1,179 @@
+
+Continued from
+Assignment Step Guide (4)
+Output file: C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok\flags.csv
+S03 | Isolated extreme temperature reading | exclude
+S03 | Isolated extreme temperature reading | exclude
+S03 | Isolated extreme temperature reading | exclude
+S03 | Isolated extreme temperature reading | exclude
+S06 | Conflicting duplicate timestamps | exclude
+S08 | Identical duplicate records | correct
+S08 | Missing measurement intervals | keep
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> Import-Csv ".\flags.csv" |
+>>     Where-Object { $_.channel -eq "temp_c" } |
+>>     Format-Table station_id, channel, start_utc, end_utc, issue, action, note -Wrap -AutoSize
+
+station_id channel start_utc        end_utc          issue                                action  note
+---------- ------- ---------        -------          -----                                ------  ----
+S03        temp_c  2025-03-05 14:20 2025-03-05 14:20 Isolated extreme temperature reading exclude Temperature -40°C differs sharply from adjacent
+                                                                                                  readings (-3.5°C and -3.1°C); exclude this
+                                                                                                  channel value from summaries.
+S03        temp_c  2025-03-12 03:40 2025-03-12 03:40 Isolated extreme temperature reading exclude Temperature 85°C differs sharply from adjacent
+                                                                                                  readings (7.3°C and 6°C); exclude this channel
+                                                                                                  value from summaries.
+S03        temp_c  2025-04-02 22:10 2025-04-02 22:10 Isolated extreme temperature reading exclude Temperature -40°C differs sharply from adjacent
+                                                                                                  readings (8.6°C and 8.6°C); exclude this
+                                                                                                  channel value from summaries.
+S03        temp_c  2025-04-08 09:50 2025-04-08 09:50 Isolated extreme temperature reading exclude Temperature 85°C differs sharply from adjacent
+                                                                                                  readings (0.7°C and 0.7°C); exclude this
+                                                                                                  channel value from summaries.
+
+
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok>
+…
+Continued from
+Assignment Step Guide (4)
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> $repo = "$env:USERPROFILE\Desktop\AeronAssignment\sankalpana-dhok"
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> $data = "$env:USERPROFILE\Desktop\AeronAssignment\working_data"
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok>
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> Set-Location $repo
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> python checker.py "$data"
+
+Data-pack validation successful.
+Data folder: C:\Users\Lenovo\Desktop\AeronAssignment\working_data
+Stations loaded: 8
+Total measurement records: 48314
+
+===== TIMESTAMP QUALITY ANALYSIS =====
+
+Station: S01
+  Total rows: 6048
+  Unique timestamps: 6048
+  Duplicate groups: 0
+  Extra duplicate rows: 0
+  Missing intervals: 0
+
+Station: S02
+  Total rows: 6048
+  Unique timestamps: 6048
+  Duplicate groups: 0
+  Extra duplicate rows: 0
+  Missing intervals: 0
+
+Station: S03
+  Total rows: 6048
+  Unique timestamps: 6048
+  Duplicate groups: 0
+  Extra duplicate rows: 0
+  Missing intervals: 0
+
+Station: S04
+  Total rows: 6048
+  Unique timestamps: 6048
+  Duplicate groups: 0
+  Extra duplicate rows: 0
+  Missing intervals: 0
+
+Station: S05
+  Total rows: 6048
+  Unique timestamps: 6048
+  Duplicate groups: 0
+  Extra duplicate rows: 0
+  Missing intervals: 0
+  GPS metadata mismatch detected: 1 flag(s)
+
+Station: S06
+  Total rows: 6048
+  Unique timestamps: 6012
+  Duplicate groups: 36
+  Extra duplicate rows: 36
+  Missing intervals: 0
+
+Station: S07
+  Total rows: 6048
+  Unique timestamps: 6048
+  Duplicate groups: 0
+  Extra duplicate rows: 0
+  Missing intervals: 0
+
+Station: S08
+  Total rows: 5978
+  Unique timestamps: 5834
+  Duplicate groups: 144
+  Extra duplicate rows: 144
+  Missing intervals: 214
+  Gap: 2025-03-16 14:00:00 to 2025-03-18 01:30:00 (214 missing intervals)
+
+===== FLAG GENERATION =====
+Total flags generated: 8
+Output file: C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok\flags.csv
+S03 | Isolated extreme temperature reading | exclude
+S03 | Isolated extreme temperature reading | exclude
+S03 | Isolated extreme temperature reading | exclude
+S03 | Isolated extreme temperature reading | exclude
+S05 | GPS position differs from registered station location | keep
+S06 | Conflicting duplicate timestamps | exclude
+S08 | Identical duplicate records | correct
+S08 | Missing measurement intervals | keep
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok>
+…
+Great! The GPS validation has now detected an additional issue at S05.
+
+8 flags generated
+Our checker now identifies:
+
+Station
+
+Finding
+
+Action
+
+S03
+
+4 isolated temperature spikes
+
+exclude
+
+S05
+
+GPS position differs from registered location
+
+keep
+
+S06
+
+Conflicting duplicate timestamps
+
+exclude
+
+S08
+
+Identical duplicate records
+
+correct
+
+S08
+
+Missing measurement intervals
+
+keep
+
+Why the S05 finding matters: Our manual audit found that its GPS fixes cluster around 39.753951, -104.89569, while the registered latitude is 39.5700. The discrepancy is approximately 20.5 km. The GPS fixes are internally consistent, so we should flag the metadata for verification rather than automatically discard the measurements.
+
+Next step — Verify the S05 GPS flag
+Run this command:
+
+Import-Csv ".\flags.csv" |
+    Where-Object { $_.station_id -eq "S05" } |
+    Format-List *
+
+I want to verify its exact start/end timestamps, channel, action, and evidence note before we proceed to the S07 wind-speed investigation.
+
+Send me the output.
+
+
+Context window full
+Start a new chat with an automatic summary of this conversation, or upgrade to continue here with more context available in every chat.
+
+
+

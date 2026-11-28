@@ -1,0 +1,125 @@
+yes it is opening
+Great! We'll now fill the document section by section.
+
+Section 1 — The Technician Visit
+Our recommended station is S07 – Riverbend Farm.
+
+The reasoning is:
+
+The maintenance log records cracked anemometer cups and replacement with a different-brand unit on 26 March.
+
+The wind-speed data show a sustained reduction from 27 March onwards compared with nearby stations.
+
+The data are ERA5-derived, so this pattern does not prove a physical sensor fault. The maintenance record is the primary reason for the visit.
+
+Add this to DECISIONS.md
+Copy the following into your open VS Code file:
+
+# Decisions and Rationale
+
+## 1. The Technician Visit
+
+**Chosen station:** S07 – Riverbend Farm
+
+I would send the technician to S07 because the maintenance log records cracked anemometer cups and their replacement with a different-brand unit on 26 March. This makes the equipment worth checking. The wind-speed data also show a sustained reduction from 27 March compared with nearby stations. However, the supplied measurements are ERA5-derived, so this pattern does not prove that the physical replacement caused the change.
+
+**One-hour visit plan:**
+- First 10 minutes: Inspect the anemometer cups, bearings, mounting and alignment.
+- Next 15 minutes: Check the replacement unit's model, connection, logger port and configuration.
+- Next 20 minutes: Compare its readings with an independent handheld wind instrument, if available.
+- Final 15 minutes: Record the equipment details, configuration, observations and any corrective action.
+
+**Why not S06?**
+
+S06 is another important concern because 36 consecutive timestamps on 24 March contain conflicting duplicate measurements. However, the correct data stream cannot be identified from the supplied CSV alone. Obtaining an original logger export or independent backup is a more direct first step than spending the one-hour physical visit there.
+Your task
+Paste this into DECISIONS.md.
+
+Save with Ctrl + S.
+
+Tell me when it is saved.
+
+Then we'll work on Section 2: The least-certain flag, using the actual S07 flag from your flags.csv.
+
+yes it is saved
+Excellent. Section 1 is saved.
+
+Section 2 — My Least Certain Flag
+We'll use the S07 wind-speed shift flag as a candidate because the statistical pattern is strong, but its cause is uncertain.
+
+Before writing this section, let's verify the exact flag in your generated flags.csv.
+
+Step 1 — Read the S07 flag
+Run this in PowerShell:
+
+Import-Csv ".\flags.csv" |
+    Where-Object { $_.station_id -eq "S07" } |
+    Format-List
+
+This should show the station, channel, date range, issue, action and evidence note.
+
+Send me the output. Then we'll write Section 2 with:
+
+Evidence supporting the flag.
+
+Evidence that makes its interpretation uncertain.
+
+One specific piece of information that would resolve the uncertainty.
+
+We'll keep the distinction between an observed data pattern and a proven physical equipment fault.
+
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> Import-Csv ".\flags.csv" |
+>>     Where-Object { $_.station_id -eq "S07" } |
+>>     Format-List
+
+
+station_id : S07
+channel    : wind_kmh
+start_utc  : 2025-03-27 00:00
+end_utc    : 2025-04-11 23:50
+issue      : Sustained wind-speed reduction relative to network peers
+action     : keep
+note       : Daily wind speed relative to peer-station medians fell from a baseline ratio of 1.05 to
+             a post-change median ratio of 0.28; the reduction persisted on 100% of comparison days.
+             Retain readings provisionally and inspect the anemometer before using this period for
+             wind trends; the comparison does not establish the cause.
+
+
+
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok>
+…
+Perfect. The S07 flag is verified directly from your flags.csv.
+
+The important evidence is:
+
+Baseline wind-speed ratio: 1.05
+
+Post-change median ratio: 0.28
+
+Reduction persisted on 100% of comparison days.
+
+Affected period: 27 March – 11 April 2025.
+
+Action: keep — readings are retained provisionally, not automatically excluded.
+
+Step 2 — Add Section 2 to DECISIONS.md
+Paste this immediately after Section 1:
+
+2. My Least Certain Flag
+Selected flag: S07 – wind_kmh, 27 March to 11 April 2025.
+
+Evidence supporting the flag: The daily wind-speed ratio relative to peer-station medians fell from a baseline of 1.05 to a post-change median of 0.28. The reduction persisted on all comparison days. The maintenance log also mentions cracked anemometer cups and replacement with a different-brand unit on 26 March.
+
+Evidence against a definite conclusion: The comparison identifies a sustained pattern but does not establish its cause. The supplied measurements are ERA5-derived reanalysis data, not direct measurements from the physical anemometer. Therefore, I cannot conclude that the replacement caused a sensor fault.
+
+What would settle the uncertainty: An independent, calibrated wind-speed measurement at S07, together with the replacement instrument's model and logger configuration, would help determine whether the physical equipment is operating correctly.
+
+Step 3 — Save
+Paste the section after Section 1.
+
+Press Ctrl + S.
+
+Then tell me when it is saved.
+
+Next, we'll write Section 3 about the genuine AI errors encountered during this assignment. We'll use actual mistakes from our work, not invented examples.
+

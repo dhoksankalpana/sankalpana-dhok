@@ -1,0 +1,500 @@
+PS C:\WINDOWS\system32> foreach ($id in @("S06", "S08")) {
+>>
+>>     $records = Import-Csv "$base\data\$id.csv"
+>>
+>>     Write-Host "`n========== $id ==========" -ForegroundColor Cyan
+>>
+>>     $groups = $records |
+>>         Group-Object timestamp_utc |
+>>         Where-Object { $_.Count -gt 1 } |
+>>         Sort-Object Name
+>>
+>>     if ($id -eq "S06") {
+>>
+>>         Write-Host "`nAll duplicated timestamps:" -ForegroundColor Yellow
+>>
+>>         $groups | Select-Object Name, Count | Format-Table -AutoSize
+>>
+>>         $firstDuplicate = [datetime]::ParseExact(
+>>             $groups[0].Name,
+>>             "yyyy-MM-dd HH:mm",
+>>             [System.Globalization.CultureInfo]::InvariantCulture
+>>         )
+>>
+>>         $lastDuplicate = [datetime]::ParseExact(
+>>             $groups[-1].Name,
+>>             "yyyy-MM-dd HH:mm",
+>>             [System.Globalization.CultureInfo]::InvariantCulture
+>>         )
+>>
+>>         $start = $firstDuplicate.AddMinutes(-30)
+>>         $end = $lastDuplicate.AddMinutes(30)
+>>
+>>         Write-Host "`nRecords surrounding the duplicate window:" -ForegroundColor Yellow
+>>
+>>         $records |
+>>             Where-Object {
+>>                 $t = [datetime]::ParseExact(
+>>                     $_.timestamp_utc,
+>>                     "yyyy-MM-dd HH:mm",
+>>                     [System.Globalization.CultureInfo]::InvariantCulture
+>>                 )
+>>                 $t -ge $start -and $t -le $end
+>>             } |
+>>             Sort-Object timestamp_utc, temp_c |
+>>             Format-Table -AutoSize
+>>     }
+>>
+>>     if ($id -eq "S08") {
+>>
+>>         $identicalGroups = 0
+>>         $conflictingGroups = 0
+>>
+>>         foreach ($group in $groups) {
+>>
+>>             $signatures = @(
+>>                 $group.Group |
+>>                     ForEach-Object {
+>>                         ($_.PSObject.Properties.Value -join "|")
+>>                     } |
+>>                     Select-Object -Unique
+>>             )
+>>
+>>             if ($signatures.Count -eq 1) {
+>>                 $identicalGroups++
+>>             }
+>>             else {
+>>                 $conflictingGroups++
+>>             }
+>>         }
+>>
+>>         Write-Host "`nDuplicate timestamp groups:" $groups.Count
+>>         Write-Host "Groups with identical rows:" $identicalGroups
+>>         Write-Host "Groups with conflicting rows:" $conflictingGroups
+>>     }
+>> }
+
+========== S06 ==========
+
+All duplicated timestamps:
+
+Name             Count
+----             -----
+2025-03-24 10:10     2
+2025-03-24 10:20     2
+2025-03-24 10:30     2
+2025-03-24 10:40     2
+2025-03-24 10:50     2
+2025-03-24 11:00     2
+2025-03-24 11:10     2
+2025-03-24 11:20     2
+2025-03-24 11:30     2
+2025-03-24 11:40     2
+2025-03-24 11:50     2
+2025-03-24 12:00     2
+2025-03-24 12:10     2
+2025-03-24 12:20     2
+2025-03-24 12:30     2
+2025-03-24 12:40     2
+2025-03-24 12:50     2
+2025-03-24 13:00     2
+2025-03-24 13:10     2
+2025-03-24 13:20     2
+2025-03-24 13:30     2
+2025-03-24 13:40     2
+2025-03-24 13:50     2
+2025-03-24 14:00     2
+2025-03-24 14:10     2
+2025-03-24 14:20     2
+2025-03-24 14:30     2
+2025-03-24 14:40     2
+2025-03-24 14:50     2
+2025-03-24 15:00     2
+2025-03-24 15:10     2
+2025-03-24 15:20     2
+2025-03-24 15:30     2
+2025-03-24 15:40     2
+2025-03-24 15:50     2
+2025-03-24 16:00     2
+
+
+
+Records surrounding the duplicate window:
+
+timestamp_utc    temp_c rh_pct pressure_hpa wind_kmh wind_dir_deg rain_mm ghi_wm2
+-------------    ------ ------ ------------ -------- ------------ ------- -------
+2025-03-24 09:40 1.1    64.0   805.7        4.9      236          0.0     0
+2025-03-24 09:50 1.1    61.0   805.3        6.2      232          0.0     0
+2025-03-24 10:00 0.6    63.0   805.4        6.7      213          0.0     0
+2025-03-24 10:10 0.5    61.0   805.2        4.6      194          0.0     0
+2025-03-24 10:10 14.6   31.0   813.5        17.2     247          0.0     525
+2025-03-24 10:20 0.7    61.0   805.0        6.4      193          0.0     0
+2025-03-24 10:20 15.2   28.0   813.5        15.8     254          0.0     617
+2025-03-24 10:30 0.4    62.0   804.9        6.4      213          0.0     0
+2025-03-24 10:30 15.7   26.0   813.8        18.4     288          0.0     617
+2025-03-24 10:40 0.8    64.0   805.0        12.0     204          0.0     0
+2025-03-24 10:40 16.1   26.0   813.7        14.1     272          0.0     589
+2025-03-24 10:50 0.4    63.0   804.9        9.7      203          0.0     0
+2025-03-24 10:50 16.7   21.0   814.1        12.5     290          0.0     637
+2025-03-24 11:00 0.6    61.0   804.9        9.4      171          0.0     0
+2025-03-24 11:00 16.7   23.0   814.1        11.6     288          0.0     623
+2025-03-24 11:10 0.9    63.0   805.2        9.4      223          0.0     0
+2025-03-24 11:10 17.0   24.0   814.3        10.2     277          0.0     588
+2025-03-24 11:20 1.2    61.0   805.3        6.8      235          0.0     0
+2025-03-24 11:20 17.2   25.0   814.5        13.1     283          0.0     691
+2025-03-24 11:30 1.5    59.0   805.6        8.6      213          0.0     0
+2025-03-24 11:30 17.4   22.0   814.6        10.1     284          0.0     662
+2025-03-24 11:40 1.5    60.0   805.7        7.5      236          0.0     0
+2025-03-24 11:40 17.6   21.0   814.6        7.6      299          0.0     736
+2025-03-24 11:50 1.6    56.0   805.9        8.9      208          0.0     0
+2025-03-24 11:50 18.0   21.0   814.6        7.1      295          0.0     721
+2025-03-24 12:00 1.8    55.0   805.9        9.1      244          0.0     0
+2025-03-24 12:00 18.0   21.0   814.7        8.1      299          0.0     688
+2025-03-24 12:10 1.8    56.0   805.9        7.6      211          0.0     0
+2025-03-24 12:10 18.2   22.0   814.7        5.9      282          0.0     716
+2025-03-24 12:20 1.9    56.0   805.8        9.2      230          0.0     0
+2025-03-24 12:20 18.3   23.0   814.7        4.7      267          0.0     711
+2025-03-24 12:30 1.9    58.0   805.7        7.8      214          0.0     0
+2025-03-24 12:30 18.5   22.0   814.9        4.4      279          0.0     708
+2025-03-24 12:40 1.7    59.0   805.6        7.7      226          0.0     11
+2025-03-24 12:40 18.6   20.0   814.8        3.4      259          0.0     773
+2025-03-24 12:50 1.7    60.0   805.4        9.4      241          0.0     22
+2025-03-24 12:50 18.8   21.0   814.9        3.8      262          0.0     785
+2025-03-24 13:00 19.2   20.0   815.0        4.0      260          0.0     721
+2025-03-24 13:00 2.0    59.0   805.7        9.7      239          0.0     32
+2025-03-24 13:10 1.8    60.0   805.9        6.0      237          0.0     39
+2025-03-24 13:10 19.1   19.0   814.9        2.2      229          0.0     787
+2025-03-24 13:20 19.5   20.0   814.9        3.5      250          0.0     778
+2025-03-24 13:20 2.3    58.0   806.3        8.0      232          0.0     52
+2025-03-24 13:30 19.6   22.0   815.1        3.8      241          0.0     793
+2025-03-24 13:30 3.0    55.0   806.7        7.6      218          0.0     60
+2025-03-24 13:40 19.6   20.0   815.0        3.9      251          0.0     801
+2025-03-24 13:40 3.6    54.0   807.4        8.0      224          0.0     96
+2025-03-24 13:50 19.8   18.0   814.8        5.4      240          0.0     673
+2025-03-24 13:50 4.2    54.0   808.1        7.4      242          0.0     119
+2025-03-24 14:00 19.9   18.0   814.8        6.0      234          0.0     670
+2025-03-24 14:00 5.3    52.0   808.8        9.8      219          0.0     159
+2025-03-24 14:10 20.3   19.0   814.8        6.8      261          0.0     690
+2025-03-24 14:10 6.1    49.0   809.4        7.3      239          0.0     204
+2025-03-24 14:20 20.1   20.0   814.8        6.8      243          0.0     677
+2025-03-24 14:20 6.9    47.0   810.1        10.2     232          0.0     221
+2025-03-24 14:30 20.4   19.0   814.8        7.5      254          0.0     656
+2025-03-24 14:30 8.1    46.0   810.9        11.2     236          0.0     235
+2025-03-24 14:40 20.3   19.0   814.7        10.0     226          0.0     587
+2025-03-24 14:40 9.3    43.0   811.4        9.3      234          0.0     294
+2025-03-24 14:50 10.3   41.0   811.9        14.0     240          0.0     323
+2025-03-24 14:50 20.4   17.0   814.8        6.5      232          0.0     628
+2025-03-24 15:00 11.1   37.0   812.3        14.1     241          0.0     390
+2025-03-24 15:00 20.5   19.0   814.8        8.8      226          0.0     604
+2025-03-24 15:10 11.9   36.0   812.5        11.2     264          0.0     395
+2025-03-24 15:10 20.5   16.0   814.8        7.4      253          0.0     574
+2025-03-24 15:20 12.3   34.0   812.9        13.8     263          0.0     422
+2025-03-24 15:20 20.4   17.0   814.8        8.9      276          0.0     559
+2025-03-24 15:30 13.0   34.0   813.0        19.7     236          0.0     433
+2025-03-24 15:30 20.6   18.0   814.9        7.5      255          0.0     507
+2025-03-24 15:40 13.5   33.0   813.2        20.2     241          0.0     476
+2025-03-24 15:40 20.4   21.0   815.0        7.4      271          0.0     540
+2025-03-24 15:50 13.5   31.0   813.3        15.4     263          0.0     509
+2025-03-24 15:50 20.6   18.0   815.0        8.7      287          0.0     475
+2025-03-24 16:00 14.0   30.0   813.4        13.0     247          0.0     516
+2025-03-24 16:00 20.8   16.0   815.0        7.1      327          0.0     424
+2025-03-24 16:10 20.6   17.0   815.2        16.5     312          0.2     466
+2025-03-24 16:20 20.1   19.0   815.2        16.8     301          0.0     366
+2025-03-24 16:30 19.9   20.0   815.0        21.8     319          0.0     376
+
+
+
+========== S08 ==========
+
+Duplicate timestamp groups: 144
+Groups with identical rows: 144
+Groups with conflicting rows: 0
+PS C:\WINDOWS\system32>
+…
+Stage 2.2 — Findings confirmed
+We have confirmed the nature of both duplicate problems.
+
+S06 — 36 conflicting duplicate timestamps within a single continuous block
+The duplicates span from 2025-03-24 10:10 through 2025-03-24 16:00.
+
+Evidence of two distinct data streams:
+
+Stream A: Starts around 0–2°C, pressure ~805 hPa, irradiance near zero initially, and higher humidity.
+
+Stream B: Starts around 14.6°C, pressure ~813.5 hPa, high irradiance, and lower humidity.
+
+The two series evolve independently through the same timestamps.
+
+Before and after the duplicated interval, the timestamps appear to resume a single stream.
+
+This is strong evidence of a conflicting data block, rather than ordinary duplicated records.
+
+However, the data alone doesn't prove which stream is correct, why it happened, or whether it was caused by a sensor, logger, export or source issue.
+
+We should preserve that uncertainty in our checker rather than invent a correction.
+
+S08 — 144 identical duplicate groups confirmed
+All 144 duplicate timestamp groups contain identical records.
+
+144 groups: identical copies.
+
+0 groups: conflicting measurements.
+
+Likely handling: Keep one copy of each identical timestamp record and remove the redundant copies during analysis. This is a deduplication operation, not an arbitrary sensor-value correction.
+
+Step 2.3 — Identify the exact missing periods at S08
+We still need to establish when S08 stopped recording, when the internal gap occurred, and the precise period covered by its duplicate block.
+
+Run this script in PowerShell:
+
+$base = "$env:USERPROFILE\Desktop\AeronAssignment\working_data"
+$id = "S08"
+
+$records = Import-Csv "$base\data\$id.csv"
+
+$timestamps = @(
+    $records | ForEach-Object {
+        [datetime]::ParseExact(
+            $_.timestamp_utc,
+            "yyyy-MM-dd HH:mm",
+            [System.Globalization.CultureInfo]::InvariantCulture
+        )
+    }
+)
+
+$unique = @($timestamps | Sort-Object -Unique)
+
+Write-Host "`n========== S08 INTERNAL GAPS ==========" -ForegroundColor Cyan
+
+for ($i = 1; $i -lt $unique.Count; $i++) {
+
+    $difference = ($unique[$i] - $unique[$i-1]).TotalMinutes
+
+    if ($difference -gt 10) {
+        Write-Host "Gap starts after:" $unique[$i-1].ToString("yyyy-MM-dd HH:mm")
+        Write-Host "Gap resumes at:" $unique[$i].ToString("yyyy-MM-dd HH:mm")
+        Write-Host "Missing 10-minute intervals:" (($difference / 10) - 1)
+    }
+}
+
+Write-Host "`n========== S08 DUPLICATE DATE RANGE ==========" -ForegroundColor Cyan
+
+$groups = $records |
+    Group-Object timestamp_utc |
+    Where-Object { $_.Count -gt 1 } |
+    Sort-Object Name
+
+Write-Host "First duplicate:" $groups[0].Name
+Write-Host "Last duplicate:" $groups[-1].Name
+Write-Host "Duplicate groups:" $groups.Count
+
+Write-Host "`n========== S08 DATA COVERAGE ==========" -ForegroundColor Cyan
+
+Write-Host "First timestamp:" $unique[0].ToString("yyyy-MM-dd HH:mm")
+Write-Host "Last timestamp:" $unique[-1].ToString("yyyy-MM-dd HH:mm")
+Write-Host "Unique timestamps:" $unique.Count
+
+Checkpoint: Send me the output of this script. Then we'll move on to the measurement-level quality checks, where we'll examine temperature, humidity, pressure, wind, rain and sunlight for suspicious values and patterns.
+
+We are building this checker from evidence, not simply writing rules based on maintenance notes.
+
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> $timestamps = @(
+>>     $records | ForEach-Object {
+>>         [datetime]::ParseExact(
+>>             $_.timestamp_utc,
+>>             "yyyy-MM-dd HH:mm",
+>>             [System.Globalization.CultureInfo]::InvariantCulture
+>>         )
+>>     }
+>> )
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> $unique = @($timestamps | Sort-Object -Unique)
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> Write-Host "`n========== S08 INTERNAL GAPS ==========" -ForegroundColor Cyan
+
+========== S08 INTERNAL GAPS ==========
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> for ($i = 1; $i -lt $unique.Count; $i++) {
+>>
+>>     $difference = ($unique[$i] - $unique[$i-1]).TotalMinutes
+>>
+>>     if ($difference -gt 10) {
+>>         Write-Host "Gap starts after:" $unique[$i-1].ToString("yyyy-MM-dd HH:mm")
+>>         Write-Host "Gap resumes at:" $unique[$i].ToString("yyyy-MM-dd HH:mm")
+>>         Write-Host "Missing 10-minute intervals:" (($difference / 10) - 1)
+>>     }
+>> }
+Gap starts after: 2025-03-16 13:50
+Gap resumes at: 2025-03-18 01:40
+Missing 10-minute intervals: 214
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> Write-Host "`n========== S08 DUPLICATE DATE RANGE ==========" -ForegroundColor Cyan
+
+========== S08 DUPLICATE DATE RANGE ==========
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> $groups = $records |
+>>     Group-Object timestamp_utc |
+>>     Where-Object { $_.Count -gt 1 } |
+>>     Sort-Object Name
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> Write-Host "First duplicate:" $groups[0].Name
+First duplicate: 2025-04-05 00:00
+PS C:\WINDOWS\system32> Write-Host "Last duplicate:" $groups[-1].Name
+Last duplicate: 2025-04-05 23:50
+PS C:\WINDOWS\system32> Write-Host "Duplicate groups:" $groups.Count
+Duplicate groups: 144
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> Write-Host "`n========== S08 DATA COVERAGE ==========" -ForegroundColor Cyan
+
+========== S08 DATA COVERAGE ==========
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> Write-Host "First timestamp:" $unique[0].ToString("yyyy-MM-dd HH:mm")
+First timestamp: 2025-03-01 00:00
+PS C:\WINDOWS\system32> Write-Host "Last timestamp:" $unique[-1].ToString("yyyy-MM-dd HH:mm")
+Last timestamp: 2025-04-11 23:50
+PS C:\WINDOWS\system32> Write-Host "Unique timestamps:" $unique.Count
+Unique timestamps: 5834
+PS C:\WINDOWS\system32>
+…
+Stage 2.3 — S08 missing data and duplicates: confirmed
+Your script ran successfully, and we now have precise evidence for S08.
+
+1. S08 — Internal data gap
+Field
+
+Result
+
+Gap begins after
+
+2025-03-16 13:50
+
+Recording resumes
+
+2025-03-18 01:40
+
+Missing intervals
+
+214
+
+Interval frequency
+
+10 minutes
+
+Interpretation: There is a substantial period of missing data between these timestamps. This is not a single missed reading.
+
+We will eventually flag this as a data-coverage issue. We should not invent the reason for the outage unless supporting evidence is available.
+
+2. S08 — Duplicate records
+Field
+
+Result
+
+First duplicate
+
+2025-04-05 00:00
+
+Last duplicate
+
+2025-04-05 23:50
+
+Duplicate groups
+
+144
+
+Identical groups
+
+144
+
+Conflicting groups
+
+0
+
+All 144 duplicates cover the full day of April 5, 2025. Each duplicate group contains identical measurements.
+
+3. S08 — Overall coverage
+First: 2025-03-01 00:00
+
+Last: 2025-04-11 23:50
+
+Unique timestamps: 5834
+
+Expected slots over the full date range: 6048
+
+Missing slots: 214
+
+Correction to our earlier preliminary summary: The earlier output indicated that S08 ended on April 5. Your latest output establishes that its unique timestamps extend through April 11. The duplicate block is April 5, not the end of the station's data.
+
+This is exactly why we verify findings with focused scripts rather than rely on initial summaries.
+
+Stage 2.4 — Measurement-level quality audit
+Now that we have verified timestamp problems, we will examine the actual weather measurements across all 8 stations.
+
+We will check:
+
+Temperature: extreme or physically implausible readings.
+
+Humidity: values outside 0–100%.
+
+Pressure: suspicious values.
+
+Wind speed: negative or unusually high readings.
+
+Wind direction: values outside 0–360°.
+
+Rainfall: negative values.
+
+Solar irradiance: negative values.
+
+Important: These are broad screening limits, not final exclusion rules. An unusual weather event is not automatically a faulty reading.
+
+Run this script
+Paste the entire script into PowerShell:
+
+$base = "$env:USERPROFILE\Desktop\AeronAssignment\working_data"
+
+$columns = @(
+    "temp_c",
+    "rh_pct",
+    "pressure_hpa",
+    "wind_kmh",
+    "wind_dir_deg",
+    "rain_mm",
+    "ghi_wm2"
+)
+
+$summary = foreach ($station in 1..8) {
+
+    $id = "S{0:D2}" -f $station
+    $records = Import-Csv "$base\data\$id.csv"
+
+    foreach ($column in $columns) {
+
+        $values = @(
+            $records | ForEach-Object {
+                [double]::Parse(
+                    $_.$column,
+                    [System.Globalization.CultureInfo]::InvariantCulture
+                )
+            }
+        )
+
+        [PSCustomObject]@{
+            Station = $id
+            Channel = $column
+            Minimum = ($values | Measure-Object -Minimum).Minimum
+            Maximum = ($values | Measure-Object -Maximum).Maximum
+            Mean = [math]::Round(
+                ($values | Measure-Object -Average).Average,
+                2
+            )
+        }
+    }
+}
+
+$summary | Format-Table -AutoSize
+
+What this script does: It calculates the minimum, maximum and average of each measurement for every station. It does not alter the dataset.
+
+Send me the complete output. We will use it to identify which measurement channels deserve deeper investigation before building the automated checker.
+

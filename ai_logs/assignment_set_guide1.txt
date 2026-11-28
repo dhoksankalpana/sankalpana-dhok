@@ -1,0 +1,394 @@
+>     }
+>> }
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> if ($index -ge 0) {
+>>     $start = [Math]::Max(0, $index - 12)
+>>     $end = [Math]::Min($records.Count - 1, $index + 12)
+>>
+>>     $records[$start..$end] |
+>>         Select-Object timestamp_utc, temp_c, rh_pct, pressure_hpa, wind_kmh, rain_mm, ghi_wm2 |
+>>         Format-Table -AutoSize
+>> }
+
+timestamp_utc    temp_c rh_pct pressure_hpa wind_kmh rain_mm ghi_wm2
+-------------    ------ ------ ------------ -------- ------- -------
+2025-04-02 14:10 1.0    40.0   807.5        13.3     0.0     209
+2025-04-02 14:20 1.3    40.0   807.7        14.3     0.0     231
+2025-04-02 14:30 1.7    39.0   807.8        21.5     0.0     254
+2025-04-02 14:40 2.2    38.0   808.1        11.3     0.0     279
+2025-04-02 14:50 2.7    37.0   808.4        12.3     0.0     312
+2025-04-02 15:00 2.9    38.0   808.2        12.4     0.0     348
+2025-04-02 15:10 3.3    39.0   808.7        10.7     0.0     399
+2025-04-02 15:20 3.5    36.0   808.6        13.4     0.0     406
+2025-04-02 15:30 3.3    36.0   808.8        21.6     0.0     456
+2025-04-02 15:40 4.1    33.0   808.9        13.7     0.0     536
+2025-04-02 15:50 4.1    32.0   808.8        20.7     0.0     530
+2025-04-02 16:00 4.5    31.0   809.0        23.1     0.0     539
+2025-04-02 16:10 5.1    30.0   809.1        17.1     11.0    644
+2025-04-02 16:20 5.2    32.0   809.3        23.7     11.2    647
+2025-04-02 16:30 5.5    28.0   809.4        24.7     11.2    662
+2025-04-02 16:40 6.0    25.0   809.7        21.7     0.0     718
+2025-04-02 16:50 6.2    25.0   809.7        19.8     0.0     708
+2025-04-02 17:00 6.4    25.0   809.9        27.5     0.0     719
+2025-04-02 17:10 7.1    24.0   809.8        24.2     0.0     761
+2025-04-02 17:20 7.8    22.0   809.8        15.8     0.0     781
+2025-04-02 17:30 7.3    23.0   809.9        25.6     0.0     738
+2025-04-02 17:40 8.1    23.0   809.7        14.4     0.0     738
+2025-04-02 17:50 7.9    20.0   809.9        19.4     0.0     754
+2025-04-02 18:00 8.3    19.0   809.9        17.0     0.0     772
+2025-04-02 18:10 8.4    19.0   809.7        11.7     0.0     730
+
+
+PS C:\WINDOWS\system32> $base = "$env:USERPROFILE\Desktop\AeronAssignment\working_data"
+PS C:\WINDOWS\system32> $records = Import-Csv "$base\data\S04.csv"
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> $records |
+>>     Where-Object { [double]$_.rain_mm -gt 0 } |
+>>     Select-Object timestamp_utc, rain_mm |
+>>     Format-Table -AutoSize
+
+timestamp_utc    rain_mm
+-------------    -------
+2025-03-04 00:50 0.2
+2025-03-04 01:10 0.2
+2025-03-04 01:30 0.2
+2025-03-04 01:50 0.2
+2025-03-04 02:10 0.2
+2025-03-04 02:40 0.2
+2025-03-04 03:00 0.2
+2025-03-04 03:20 0.2
+2025-03-04 03:40 0.2
+2025-03-04 04:50 0.2
+2025-03-04 06:20 0.2
+2025-03-04 12:10 0.2
+2025-03-04 12:50 0.2
+2025-03-05 00:50 0.2
+2025-03-05 01:20 0.2
+2025-03-05 01:50 0.2
+2025-03-06 08:50 0.2
+2025-03-07 01:20 0.2
+2025-03-07 01:50 0.2
+2025-03-07 02:00 0.4
+2025-03-07 02:10 0.6
+2025-03-07 02:20 0.4
+2025-03-07 02:30 0.6
+2025-03-07 02:40 0.4
+2025-03-07 02:50 0.6
+2025-03-07 03:30 0.2
+2025-03-07 04:50 0.2
+2025-03-07 15:50 0.2
+2025-03-08 00:10 0.2
+2025-03-08 00:40 0.2
+2025-03-08 01:50 0.2
+2025-03-14 12:00 0.4
+2025-03-14 12:10 0.4
+2025-03-14 12:20 0.6
+2025-03-14 12:30 0.4
+2025-03-14 12:40 0.4
+2025-03-14 12:50 0.4
+2025-03-14 13:00 0.6
+2025-03-14 13:10 0.6
+2025-03-14 13:20 0.6
+2025-03-14 13:30 0.4
+2025-03-14 13:40 0.6
+2025-03-14 13:50 0.6
+2025-03-14 14:00 0.2
+2025-03-14 14:10 0.2
+2025-03-14 14:20 0.2
+2025-03-14 14:30 0.2
+2025-03-14 14:40 0.2
+2025-03-14 14:50 0.4
+2025-03-14 15:20 0.2
+2025-03-14 15:40 0.2
+2025-03-14 16:20 0.2
+2025-03-18 23:00 0.2
+2025-03-18 23:20 0.2
+2025-03-18 23:30 0.2
+2025-03-18 23:50 0.2
+2025-03-19 00:00 0.4
+2025-03-19 00:10 0.4
+2025-03-19 00:20 0.4
+2025-03-19 00:30 0.4
+2025-03-19 00:40 0.4
+2025-03-19 00:50 0.4
+2025-03-19 01:00 0.2
+2025-03-19 01:10 0.2
+2025-03-19 01:20 0.2
+2025-03-19 01:30 0.2
+2025-03-19 01:40 0.2
+2025-03-19 01:50 0.2
+2025-03-19 02:10 0.2
+2025-03-19 02:50 0.2
+2025-03-19 19:50 0.2
+2025-03-23 05:50 0.2
+2025-04-02 16:10 11.0
+2025-04-02 16:20 11.2
+2025-04-02 16:30 11.2
+2025-04-02 19:20 0.2
+2025-04-02 20:50 0.2
+2025-04-03 18:50 0.2
+2025-04-03 22:50 0.2
+2025-04-04 13:50 0.2
+2025-04-04 17:10 0.2
+2025-04-04 17:50 0.2
+2025-04-04 18:30 0.2
+2025-04-04 21:00 0.2
+2025-04-04 21:20 0.2
+2025-04-04 21:30 0.2
+2025-04-04 21:50 0.2
+2025-04-04 22:10 0.2
+2025-04-04 22:50 0.2
+2025-04-04 23:20 0.2
+2025-04-04 23:50 0.2
+2025-04-05 00:20 0.2
+2025-04-05 00:50 0.2
+2025-04-05 01:50 0.2
+2025-04-05 02:50 0.2
+2025-04-05 08:50 0.2
+2025-04-05 09:50 0.2
+2025-04-05 10:30 0.2
+2025-04-05 11:20 0.2
+2025-04-05 12:50 0.2
+2025-04-05 14:50 0.2
+
+
+PS C:\WINDOWS\system32>
+…
+S04 — Rainfall investigation: final interpretation
+Your output shows that S04 has multiple small rainfall events throughout the dataset, but the 2 April event is distinctly larger than the other recorded values.
+
+Most rainfall values are 0.2–0.6 mm.
+
+The 2 April event is 11.0, 11.2 and 11.2 mm across three consecutive readings.
+
+The rainfall returns to zero immediately after the three readings.
+
+There is no CSV-only evidence sufficient to conclude that this event is erroneous.
+
+Our provisional decision remains KEEP. We shouldn't turn an unusually high rainfall value into a false-positive flag without independent evidence.
+
+Why we won't flag it yet
+The maintenance log mentions that S04's rain gauge funnel had leaves or a bird nest and was cleaned on 2 April around 10:00. However:
+
+The high rainfall values occur later that day.
+
+The note does not provide a measurement comparison, calibration result or verification of rainfall.
+
+The dataset is ERA5-derived, so the maintenance log cannot independently validate the underlying rainfall values.
+
+We will retain the event rather than invent a correction or exclusion.
+
+Next investigation — S02 pressure after the pressure-board replacement
+The maintenance log reports a pressure-board swap at S02 on 21 March around 11:00, without calibration. We need to check whether pressure readings show a step change before and after this reported time.
+
+Run this next command in PowerShell:
+
+$base = "$env:USERPROFILE\Desktop\AeronAssignment\working_data"
+$records = Import-Csv "$base\data\S02.csv"
+
+$targets = @(
+    "2025-03-21 10:50",
+    "2025-03-21 11:00",
+    "2025-03-21 11:10"
+)
+
+foreach ($target in $targets) {
+    $index = -1
+
+    for ($i = 0; $i -lt $records.Count; $i++) {
+        if ($records[$i].timestamp_utc -eq $target) {
+            $index = $i
+            break
+        }
+    }
+
+    if ($index -ge 0) {
+        Write-Host "`n========== $target ==========" -ForegroundColor Cyan
+
+        $start = [Math]::Max(0, $index - 6)
+        $end = [Math]::Min($records.Count - 1, $index + 6)
+
+        $records[$start..$end] |
+            Select-Object timestamp_utc, temp_c, rh_pct, pressure_hpa, wind_kmh, ghi_wm2 |
+            Format-Table -AutoSize
+    }
+}
+
+We'll compare the pressure pattern around that period and determine whether it warrants a flag.
+
+before proceeding to next investingation. will you clarify is this goinng on for stage 2 and how much time will it require.
+Yes! We are still working on Stage 2 — Data Exploration and Audit. We haven't started Stage 3 (building the checker) yet.
+
+Where we are in the assignment
+Stage 1 — Setup and data extraction
+
+Completed
+Environment verification, extracting pack, workspace setup, and inspecting structure.
+Stage 2 — Data exploration and audit
+
+In progress
+Inspect data, anomalies, GPS, timestamps, gaps, duplicates, and evidence for decisions.
+Stage 3 — Build the checker
+
+Not started
+Python program, automatic detection rules, flags.csv output, and validation.
+Stage 4 — Network Health Report
+
+Not started
+Build the polished, printable coordinator-facing report.
+Stage 5 — DECISIONS.md
+
+Not started
+Technician choice, uncertain flag, AI error moment, automation limitations and solar calculation.
+Stage 6 — GitHub and submission
+
+Not started
+README, commits, AI logs, video recording and submission form.
+How much time will Stage 2 take?
+We have already completed a significant portion of Stage 2.
+
+Investigation
+
+Status
+
+Estimated remaining time
+
+Initial row counts, coverage and timestamps
+
+Completed
+
+0 min
+
+Duplicate and missing data audit
+
+Completed, findings identified
+
+5 min verification
+
+S03 temperature anomalies
+
+Completed
+
+0 min
+
+S04 rainfall investigation
+
+Completed provisionally
+
+0 min
+
+S02 pressure board change
+
+Pending
+
+10–15 min
+
+S07 wind sensor change
+
+Pending
+
+10–15 min
+
+S05 humidity investigation
+
+Investigated
+
+5 min for exact interval
+
+S06 duplicate/conflicting records
+
+Findings identified
+
+5–10 min verification
+
+S08 missing/duplicate records
+
+Findings identified
+
+5–10 min verification
+
+GPS and station metadata audit
+
+Pending
+
+15–20 min
+
+Consolidating evidence and audit conclusions
+
+Pending
+
+10 min
+
+Approximately 45–75 minutes remaining
+Estimated focused time to complete the remaining Stage 2 investigations, verification and decision summary.
+
+These are estimates, not a fixed requirement. If an investigation requires more evidence, we will spend the time necessary.
+
+Why are we spending this time?
+The assignment is not simply about writing Python code that detects outliers. It tests whether you can:
+
+Identify data-quality problems.
+
+Distinguish genuine events from anomalies.
+
+Avoid unnecessary data exclusions.
+
+Explain the evidence supporting each flag.
+
+Make practical decisions from imperfect data.
+
+Build a checker that generalizes beyond the supplied pack.
+
+My recommendation is to finish Stage 2 properly, but not to investigate every normal reading manually. We are investigating the suspicious patterns, documenting our reasoning and then moving to code. The actual checker will automate these types of checks.
+
+We are not wasting time here; this evidence will directly inform the rules we implement in Stage 3.
+
+Once Stage 2 is finished, I'll give you a consolidated audit summary so you can see exactly what we found before we begin coding.
+
+okay lets go
+Great. We'll continue Stage 2 — Data Exploration and Audit, one investigation at a time, with verification before making decisions.
+
+Step 1 — Investigate S02 pressure around the board replacement
+The maintenance note says the pressure board at S02 was replaced around 11:00 on 21 March 2025 and was not calibrated. We want to check whether pressure changes noticeably around that time.
+
+Open PowerShell and run this command:
+
+$base = "$env:USERPROFILE\Desktop\AeronAssignment\working_data"
+$records = Import-Csv "$base\data\S02.csv"
+
+$targets = @(
+    "2025-03-21 10:50",
+    "2025-03-21 11:00",
+    "2025-03-21 11:10"
+)
+
+foreach ($target in $targets) {
+    $index = -1
+
+    for ($i = 0; $i -lt $records.Count; $i++) {
+        if ($records[$i].timestamp_utc -eq $target) {
+            $index = $i
+            break
+        }
+    }
+
+    if ($index -ge 0) {
+        Write-Host "`n========== $target ==========" -ForegroundColor Cyan
+
+        $start = [Math]::Max(0, $index - 6)
+        $end = [Math]::Min($records.Count - 1, $index + 6)
+
+        $records[$start..$end] |
+            Select-Object timestamp_utc, temp_c, rh_pct, pressure_hpa, wind_kmh, ghi_wm2 |
+            Format-Table -AutoSize
+    }
+}
+
+What we are checking
+Whether pressure shows a sudden step change.
+
+Whether the change persists in subsequent records.
+
+Whether surrounding weather variables appear relatively continuous.
+
+Whether the evidence is strong enough to flag a pressure discontinuity.

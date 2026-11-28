@@ -1,0 +1,384 @@
+
+Continued from
+Assignment Step Guide (5)
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> $source = Get-Content ".\checker.py"
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok>
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> Write-Host "`n===== TIMESTAMP ANALYSIS =====" -ForegroundColor Cyan
+
+===== TIMESTAMP ANALYSIS =====
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> $source[296..382]
+def analyze_timestamps(records, interval_minutes):
+    """Analyse timestamps, duplicate groups, and missing intervals."""
+
+    timestamps = []
+
+    for row_number, record in enumerate(records, start=2):
+
+        try:
+            timestamp = parse_timestamp(
+                record["timestamp_utc"]
+            )
+
+        except ValueError as error:
+            raise ValueError(
+                f"Invalid timestamp at CSV row {row_number}: {error}"
+            )
+
+        timestamps.append(timestamp)
+
+    if not timestamps:
+        return {
+            "total_rows": 0,
+            "unique_timestamps": 0,
+            "duplicate_groups": 0,
+            "duplicate_rows": 0,
+            "missing_intervals": 0,
+            "gaps": [],
+        }
+
+    counts = {}
+
+    for timestamp in timestamps:
+        counts[timestamp] = counts.get(timestamp, 0) + 1
+
+    unique_timestamps = sorted(counts)
+
+    duplicate_groups = sum(
+        1 for count in counts.values() if count > 1
+    )
+
+    duplicate_rows = sum(
+        count - 1 for count in counts.values() if count > 1
+    )
+
+    interval = timedelta(minutes=interval_minutes)
+
+    missing_intervals = 0
+    gaps = []
+
+    for previous, current in zip(
+        unique_timestamps,
+        unique_timestamps[1:]
+    ):
+
+        difference = current - previous
+
+        if difference > interval:
+
+            missing_count = int(
+                difference / interval
+            ) - 1
+
+            if missing_count > 0:
+
+                missing_intervals += missing_count
+
+                gaps.append({
+                    "start": previous + interval,
+                    "end": current - interval,
+                    "count": missing_count,
+                })
+
+    return {
+        "total_rows": len(records),
+        "unique_timestamps": len(unique_timestamps),
+        "duplicate_groups": duplicate_groups,
+        "duplicate_rows": duplicate_rows,
+        "missing_intervals": missing_intervals,
+        "gaps": gaps,
+    }
+
+
+# --------------------------------------------------
+# DUPLICATE DETECTION
+# --------------------------------------------------
+
+def group_consecutive_duplicates(records, interval_minutes):
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok>
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> Write-Host "`n===== TEMPERATURE ANALYSIS =====" -ForegroundColor Cyan
+
+===== TEMPERATURE ANALYSIS =====
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> $source[543..637]
+def generate_temperature_flags(
+    station_id,
+    records,
+    interval_minutes
+):
+    """Detect isolated extreme temperature readings."""
+
+    timestamp_groups = {}
+
+    for record in records:
+
+        timestamp = parse_timestamp(
+            record["timestamp_utc"]
+        )
+
+        timestamp_groups.setdefault(
+            timestamp, []
+        ).append(record)
+
+    unique_records = {}
+
+    for timestamp, group in timestamp_groups.items():
+
+        if len(group) != 1:
+            continue
+
+        try:
+            temperature = float(group[0]["temp_c"])
+
+        except (ValueError, TypeError):
+            continue
+
+        unique_records[timestamp] = temperature
+
+    ordered_times = sorted(unique_records)
+
+    flags = []
+
+    expected_interval = timedelta(
+        minutes=interval_minutes
+    )
+
+    for index in range(1, len(ordered_times) - 1):
+
+        previous_time = ordered_times[index - 1]
+        current_time = ordered_times[index]
+        next_time = ordered_times[index + 1]
+
+        if (
+            current_time - previous_time != expected_interval
+            or next_time - current_time != expected_interval
+        ):
+            continue
+
+        previous_temp = unique_records[previous_time]
+        current_temp = unique_records[current_time]
+        next_temp = unique_records[next_time]
+
+        outside_limits = (
+            current_temp < TEMPERATURE_ABSOLUTE_MIN
+            or current_temp > TEMPERATURE_ABSOLUTE_MAX
+        )
+
+        isolated_spike = (
+            abs(current_temp - previous_temp)
+            > TEMPERATURE_SPIKE_DIFFERENCE
+            and abs(current_temp - next_temp)
+            > TEMPERATURE_SPIKE_DIFFERENCE
+        )
+
+        if outside_limits or isolated_spike:
+
+            flags.append({
+                "station_id": station_id,
+                "channel": "temp_c",
+                "start_utc": current_time.strftime(TIMESTAMP_FORMAT),
+                "end_utc": current_time.strftime(TIMESTAMP_FORMAT),
+                "issue": "Isolated extreme temperature reading",
+                "action": "exclude",
+                "note": (
+                    f"Temperature {current_temp:g} deg C differs sharply "
+                    f"from adjacent readings "
+                    f"({previous_temp:g} and {next_temp:g} deg C); "
+                    "exclude this channel value from summaries."
+                ),
+            })
+
+    return flags
+
+
+# --------------------------------------------------
+# GPS COORDINATE UTILITIES
+# --------------------------------------------------
+
+def convert_nmea_coordinate(value, direction):
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok>
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> Write-Host "`n===== GPS COORDINATES =====" -ForegroundColor Cyan
+
+===== GPS COORDINATES =====
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> $source[637..690]
+def convert_nmea_coordinate(value, direction):
+    """Convert NMEA degrees-and-minutes coordinates to decimal degrees."""
+
+    raw_value = float(value)
+
+    degrees = math.floor(raw_value / 100)
+    minutes = raw_value - (degrees * 100)
+
+    decimal_degrees = degrees + (minutes / 60)
+
+    if direction in ("S", "W"):
+        decimal_degrees *= -1
+
+    elif direction not in ("N", "E"):
+        raise ValueError(
+            f"Invalid NMEA coordinate direction: {direction}"
+        )
+
+    return decimal_degrees
+
+
+def haversine_distance_metres(lat1, lon1, lat2, lon2):
+    """Calculate the distance between two geographic coordinates."""
+
+    earth_radius = 6371000
+
+    lat1_rad = math.radians(lat1)
+    lat2_rad = math.radians(lat2)
+
+    delta_lat = math.radians(lat2 - lat1)
+    delta_lon = math.radians(lon2 - lon1)
+
+    value = (
+        math.sin(delta_lat / 2) ** 2
+        + math.cos(lat1_rad)
+        * math.cos(lat2_rad)
+        * math.sin(delta_lon / 2) ** 2
+    )
+
+    value = max(0.0, min(1.0, value))
+
+    central_angle = 2 * math.atan2(
+        math.sqrt(value),
+        math.sqrt(1 - value)
+    )
+
+    return earth_radius * central_angle
+
+
+# --------------------------------------------------
+# GPS FILE READING
+# --------------------------------------------------
+
+def read_gps_fixes(gps_file):
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok>
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> Write-Host "`n===== DAILY WIND ANALYSIS =====" -ForegroundColor Cyan
+
+===== DAILY WIND ANALYSIS =====
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> $source[835..899]
+def get_daily_wind_means(records, interval_minutes):
+    """
+    Calculate daily wind-speed means.
+
+    Duplicate timestamps are counted only once when all copies
+    are identical. Conflicting duplicate timestamps are excluded.
+
+    The source records are never modified.
+    """
+
+    timestamp_groups = {}
+
+    for record in records:
+
+        timestamp = parse_timestamp(
+            record["timestamp_utc"]
+        )
+
+        timestamp_groups.setdefault(
+            timestamp, []
+        ).append(record)
+
+    daily_values = {}
+
+    for timestamp, group in timestamp_groups.items():
+
+        signatures = {
+            get_measurement_signature(record)
+            for record in group
+        }
+
+        # Do not choose between conflicting records.
+        if len(signatures) > 1:
+            continue
+
+        try:
+            wind_speed = float(group[0]["wind_kmh"])
+
+        except (ValueError, TypeError, IndexError):
+            continue
+
+        if not math.isfinite(wind_speed) or wind_speed < 0:
+            continue
+
+        day = timestamp.date()
+
+        daily_values.setdefault(
+            day, []
+        ).append(wind_speed)
+
+    daily_means = {}
+
+    for day, values in daily_values.items():
+
+        if values:
+            daily_means[day] = sum(values) / len(values)
+
+    return daily_means
+
+
+# --------------------------------------------------
+# WIND SPEED NETWORK COMPARISON
+# --------------------------------------------------
+
+def generate_wind_shift_flags(
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok>
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> Write-Host "`n===== CSV OUTPUT =====" -ForegroundColor Cyan
+
+===== CSV OUTPUT =====
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok> $source[1091..1110]
+def write_flags(flags, output_file):
+    """Write identified flags to the required CSV format."""
+
+    with output_file.open(
+        "w",
+        encoding="utf-8",
+        newline=""
+    ) as csv_file:
+
+        writer = csv.DictWriter(
+            csv_file,
+            fieldnames=FLAG_COLUMNS
+        )
+
+        writer.writeheader()
+        writer.writerows(flags)
+
+
+# --------------------------------------------------
+# MAIN PROGRAM
+PS C:\Users\Lenovo\Desktop\AeronAssignment\sankalpana-dhok>
+…
+Thanks. This output gives us enough detail to test the main quality-control functions accurately.
+
+We'll create tests for:
+
+Timestamp parsing and missing-interval detection.
+
+Detection of an isolated temperature spike.
+
+NMEA coordinate conversion and geographic distance.
+
+Daily wind means, including duplicate handling.
+
+Writing the required seven-column CSV.
+
+These tests will use small synthetic records, so they won't alter your original weather data or flags.csv. We will leave checker.py unchanged unless a test reveals a genuine issue.
+
+One final small inspection is needed because the wind function checks whether duplicate records are identical across measurement columns.
+
+Run:
+
+Select-String -Path ".\checker.py" `
+    -Pattern "^import |^from |^FLAG_COLUMNS|^TEMPERATURE_|^def get_measurement_signature" `
+    -Context 0,12
+
+Paste the output. Then I'll give you the complete tests\test_checker.py code and the exact command to execute the tests.
+
+
+Context window full
+Start a new chat with an automatic summary of this conversation, or upgrade to continue here with more context available in every chat.
+
+
+

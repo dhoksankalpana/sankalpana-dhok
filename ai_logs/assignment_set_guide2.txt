@@ -1,0 +1,217 @@
+
+Continued from
+Assignment Step Guide (1)
+PS C:\WINDOWS\system32> $base = "$env:USERPROFILE\Desktop\AeronAssignment\working_data"
+PS C:\WINDOWS\system32> $records = Import-Csv "$base\data\S02.csv"
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> $targets = @(
+>>     "2025-03-21 10:50",
+>>     "2025-03-21 11:00",
+>>     "2025-03-21 11:10"
+>> )
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32> foreach ($target in $targets) {
+>>     $index = -1
+>>
+>>     for ($i = 0; $i -lt $records.Count; $i++) {
+>>         if ($records[$i].timestamp_utc -eq $target) {
+>>             $index = $i
+>>             break
+>>         }
+>>     }
+>>
+>>     if ($index -ge 0) {
+>>         Write-Host "`n========== $target ==========" -ForegroundColor Cyan
+>>
+>>         $start = [Math]::Max(0, $index - 6)
+>>         $end = [Math]::Min($records.Count - 1, $index + 6)
+>>
+>>         $records[$start..$end] |
+>>             Select-Object timestamp_utc, temp_c, rh_pct, pressure_hpa, wind_kmh, ghi_wm2 |
+>>             Format-Table -AutoSize
+>>     }
+>> }
+
+========== 2025-03-21 10:50 ==========
+
+timestamp_utc    temp_c rh_pct pressure_hpa wind_kmh ghi_wm2
+-------------    ------ ------ ------------ -------- -------
+2025-03-21 09:50 -0.6   55.0   830.0        4.3      0
+2025-03-21 10:00 -0.7   53.0   830.0        3.8      0
+2025-03-21 10:10 -0.9   54.0   830.0        3.0      0
+2025-03-21 10:20 -0.9   55.0   830.1        2.6      0
+2025-03-21 10:30 -0.7   54.0   830.4        2.3      0
+2025-03-21 10:40 -0.7   54.0   830.6        1.6      0
+2025-03-21 10:50 -1.2   55.0   830.8        1.2      0
+2025-03-21 11:00 -1.0   54.0   830.9        0.4      0
+2025-03-21 11:10 -1.2   54.0   831.2        0.0      0
+2025-03-21 11:20 -1.5   53.0   831.5        0.0      0
+2025-03-21 11:30 -1.3   55.0   831.7        0.0      0
+2025-03-21 11:40 -1.3   52.0   831.7        0.0      0
+2025-03-21 11:50 -1.3   54.0   831.9        0.0      0
+
+
+
+========== 2025-03-21 11:00 ==========
+
+timestamp_utc    temp_c rh_pct pressure_hpa wind_kmh ghi_wm2
+-------------    ------ ------ ------------ -------- -------
+2025-03-21 10:00 -0.7   53.0   830.0        3.8      0
+2025-03-21 10:10 -0.9   54.0   830.0        3.0      0
+2025-03-21 10:20 -0.9   55.0   830.1        2.6      0
+2025-03-21 10:30 -0.7   54.0   830.4        2.3      0
+2025-03-21 10:40 -0.7   54.0   830.6        1.6      0
+2025-03-21 10:50 -1.2   55.0   830.8        1.2      0
+2025-03-21 11:00 -1.0   54.0   830.9        0.4      0
+2025-03-21 11:10 -1.2   54.0   831.2        0.0      0
+2025-03-21 11:20 -1.5   53.0   831.5        0.0      0
+2025-03-21 11:30 -1.3   55.0   831.7        0.0      0
+2025-03-21 11:40 -1.3   52.0   831.7        0.0      0
+2025-03-21 11:50 -1.3   54.0   831.9        0.0      0
+2025-03-21 12:00 -1.1   52.0   831.8        0.5      0
+
+
+
+========== 2025-03-21 11:10 ==========
+
+timestamp_utc    temp_c rh_pct pressure_hpa wind_kmh ghi_wm2
+-------------    ------ ------ ------------ -------- -------
+2025-03-21 10:10 -0.9   54.0   830.0        3.0      0
+2025-03-21 10:20 -0.9   55.0   830.1        2.6      0
+2025-03-21 10:30 -0.7   54.0   830.4        2.3      0
+2025-03-21 10:40 -0.7   54.0   830.6        1.6      0
+2025-03-21 10:50 -1.2   55.0   830.8        1.2      0
+2025-03-21 11:00 -1.0   54.0   830.9        0.4      0
+2025-03-21 11:10 -1.2   54.0   831.2        0.0      0
+2025-03-21 11:20 -1.5   53.0   831.5        0.0      0
+2025-03-21 11:30 -1.3   55.0   831.7        0.0      0
+2025-03-21 11:40 -1.3   52.0   831.7        0.0      0
+2025-03-21 11:50 -1.3   54.0   831.9        0.0      0
+2025-03-21 12:00 -1.1   52.0   831.8        0.5      0
+2025-03-21 12:10 -0.7   48.0   832.0        1.6      0
+
+
+PS C:\WINDOWS\system32>
+…
+S02 — Pressure investigation results
+No abrupt pressure discontinuity observed
+Your output shows that pressure changes gradually around the reported board replacement time on 21 March.
+
+Timestamp (UTC)
+
+Pressure
+
+10:00
+
+830.0 hPa
+
+10:10
+
+830.0 hPa
+
+10:20
+
+830.1 hPa
+
+10:30
+
+830.4 hPa
+
+10:40
+
+830.6 hPa
+
+10:50
+
+830.8 hPa
+
+11:00
+
+830.9 hPa
+
+11:10
+
+831.2 hPa
+
+11:20
+
+831.5 hPa
+
+11:30
+
+831.7 hPa
+
+11:40
+
+831.7 hPa
+
+11:50
+
+831.9 hPa
+
+12:00
+
+831.8 hPa
+
+12:10
+
+832.0 hPa
+
+What does this tell us?
+Pressure rises progressively rather than jumping suddenly at 11:00.
+
+The increase begins before the reported replacement.
+
+There is no obvious discontinuity immediately after 11:00.
+
+The maintenance note alone is not enough to conclude that the pressure channel is faulty.
+
+Provisional decision: KEEP S02 pressure readings. We should not flag this interval based only on the maintenance note. The short window does not prove that the sensor was calibrated correctly, but it gives us no clear evidence of a pressure step change.
+
+One important limitation: our dataset is ERA5-derived, so we must not claim that the fictional pressure-board replacement caused a change in the underlying data.
+
+Next investigation — S07 wind readings
+The maintenance log reports that S07's anemometer cups were cracked and replaced with a different brand on 26 March.
+
+We need to compare wind speed before and after that date to see whether there is a noticeable change in the distribution.
+
+Step 1: Run this PowerShell command.
+
+$base = "$env:USERPROFILE\Desktop\AeronAssignment\working_data"
+$records = Import-Csv "$base\data\S07.csv"
+
+$before = $records | Where-Object {
+    $_.timestamp_utc -lt "2025-03-26 00:00"
+}
+
+$after = $records | Where-Object {
+    $_.timestamp_utc -ge "2025-03-26 00:00"
+}
+
+$beforeSpeeds = @($before | ForEach-Object { [double]$_.wind_kmh })
+$afterSpeeds = @($after | ForEach-Object { [double]$_.wind_kmh })
+
+[PSCustomObject]@{
+    Period = "Before 26 March"
+    Records = $beforeSpeeds.Count
+    Minimum = ($beforeSpeeds | Measure-Object -Minimum).Minimum
+    Maximum = ($beforeSpeeds | Measure-Object -Maximum).Maximum
+    Average = [Math]::Round(($beforeSpeeds | Measure-Object -Average).Average, 2)
+}
+
+[PSCustomObject]@{
+    Period = "From 26 March"
+    Records = $afterSpeeds.Count
+    Minimum = ($afterSpeeds | Measure-Object -Minimum).Minimum
+    Maximum = ($afterSpeeds | Measure-Object -Maximum).Maximum
+    Average = [Math]::Round(($afterSpeeds | Measure-Object -Average).Average, 2)
+}
+
+Paste the results here. We'll interpret the comparison carefully; a difference in average wind speed alone does not establish a faulty anemometer.
+
+
+Context window full
+Start a new chat with an automatic summary of this conversation, or upgrade to continue here with more context available in every chat.
+
+
+
